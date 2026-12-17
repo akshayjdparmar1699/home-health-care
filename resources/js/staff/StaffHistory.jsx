@@ -93,7 +93,12 @@ export default function StaffHistory() {
                                                             {formatTime(r.clock_in)} - {r.clock_out ? formatTime(r.clock_out) : 'Now'}
                                                         </p>
                                                     </div>
-                                                    {r.status === 'completed' && !r.approved_at ? (
+                                                    {r.rejected_at ? (
+                                                        <div className="text-right">
+                                                            <p className="text-lg font-extrabold text-slate-400 line-through">{formatMinutes(r.live_worked_minutes)}</p>
+                                                            <p className="text-xs font-semibold text-rose-600">Rejected</p>
+                                                        </div>
+                                                    ) : r.status === 'completed' && !r.approved_at ? (
                                                         <div className="text-right">
                                                             <p className="text-lg font-extrabold text-slate-900">{formatMinutes(r.live_worked_minutes)}</p>
                                                             <p className="text-xs font-semibold text-amber-600">Awaiting approval</p>
@@ -110,6 +115,11 @@ export default function StaffHistory() {
                                                         <StatusBadge status={r.status} />
                                                     )}
                                                 </div>
+                                                {r.rejected_at && (
+                                                    <p className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                                                        <span className="font-semibold">Rejected by the office:</span> {r.rejection_reason}
+                                                    </p>
+                                                )}
                                             </div>
                                         ))}
                                     </div>

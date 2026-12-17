@@ -39,7 +39,7 @@ class ClientController extends Controller
         $client->recent_attendance = $client->attendances()->with('staff:id,name')->latest('clock_in')->limit(15)->get();
         $client->month_minutes = (int) $client->attendances()
             ->where('duty_date', '>=', now()->startOfMonth()->toDateString())
-            ->where('status', 'completed')->sum('worked_minutes');
+            ->where('status', 'completed')->whereNull('rejected_at')->sum('worked_minutes');
         $unbilledVisits = (float) $client->visits()->whereNull('invoice_id')->sum('amount');
         $client->finance = [
             'unbilled' => round((float) $client->attendances()->where('status', 'completed')->whereNull('invoice_id')->whereNotNull('approved_at')->sum('client_amount') + $unbilledVisits, 2),

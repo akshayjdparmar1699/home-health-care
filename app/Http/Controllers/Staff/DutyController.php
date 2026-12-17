@@ -43,7 +43,7 @@ class DutyController extends Controller
                 'break_minutes' => $todayRecords->sum('live_break_minutes'),
                 'sessions' => $todayRecords->count(),
                 'earned' => round($todayRecords->whereNotNull('approved_at')->sum('staff_amount'), 2),
-                'pending_approval' => $todayRecords->where('status', 'completed')->whereNull('approved_at')->count(),
+                'pending_approval' => $todayRecords->where('status', 'completed')->whereNull('approved_at')->whereNull('rejected_at')->count(),
             ],
             'server_time' => now()->toIso8601String(),
         ]);
@@ -160,7 +160,8 @@ class DutyController extends Controller
             }),
             'summary' => [
                 'earned' => round($records->whereNotNull('approved_at')->sum('staff_amount'), 2),
-                'pending_approval' => $records->where('status', 'completed')->whereNull('approved_at')->count(),
+                'pending_approval' => $records->where('status', 'completed')->whereNull('approved_at')->whereNull('rejected_at')->count(),
+                'rejected' => $records->whereNotNull('rejected_at')->count(),
                 'worked_minutes' => $records->sum('live_worked_minutes'),
                 'break_minutes' => $records->sum('live_break_minutes'),
                 'days' => $records->pluck('duty_date')->map(fn ($d) => $d->toDateString())->unique()->count(),
@@ -175,7 +176,7 @@ class DutyController extends Controller
         // Only duties the admin has approved count as earnings.
         $completed = $user->attendances()->where('status', 'completed')->whereNotNull('approved_at');
 
-        $awaiting = $user->attendances()->where('status', 'completed')->whereNull('approved_at')
+        $awaiting = $user->attendances()->awaitingApproval()
             ->with('client:id,name')->latest('clock_in')->get(['id', 'client_id', 'duty_date', 'clock_in', 'clock_out', 'worked_minutes', 'shift_hours', 'shift_type', 'status']);
 
         $unsettled = (clone $completed)->whereNull('payout_id')

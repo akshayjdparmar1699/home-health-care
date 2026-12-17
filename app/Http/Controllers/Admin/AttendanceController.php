@@ -7,6 +7,7 @@ use App\Models\Assignment;
 use App\Models\Attendance;
 use App\Notifications\DutyApproved;
 use App\Notifications\DutyRecordedByAdmin;
+use App\Notifications\DutyRejected;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -27,7 +28,7 @@ class AttendanceController extends Controller
             'staff_count' => $records->pluck('staff_id')->unique()->count(),
             'staff_amount' => round($records->sum('live_staff_amount'), 2),
             'client_amount' => round($records->sum('live_client_amount'), 2),
-            'pending_approval' => Attendance::where('status', 'completed')->whereNull('approved_at')->count(),
+            'pending_approval' => Attendance::awaitingApproval()->count(),
         ];
 
         // Per-staff totals for the selected range.
@@ -98,6 +99,11 @@ class AttendanceController extends Controller
 
         if ($clockOut) {
             $attendance->finalize($clockOut);
+        }
+
+        // A rejected duty stays at zero pay / charge until it is approved again.
+        if ($attendance->rejected_at) {
+            return response()->json($attendance->fresh(['staff:id,name', 'client:id,name', 'breaks']));
         }
 
         // Manual pay / charge for this duty (e.g. half shift), or back to the assignment's shift rate.
@@ -199,6 +205,12 @@ class AttendanceController extends Controller
             throw ValidationException::withMessages(['duty' => 'This duty is already paid out and cannot be changed.']);
         }
 
+        // Approving a rejected duty takes the rejection back and restores the assignment's client charge.
+        if ($attendance->rejected_at) {
+            $attendance->fill(['rejected_at' => null, 'rejected_by' => null, 'rejection_reason' => null, 'manual_amount' => false]);
+            $attendance->applyRates();
+        }
+
         $attendance->fill([
             'staff_amount' => round((float) $data['staff_amount'], 2),
             'manual_amount' => true,
@@ -207,6 +219,43 @@ class AttendanceController extends Controller
         ])->save();
 
         $attendance->staff?->notify(new DutyApproved($attendance));
+
+        return response()->json($attendance->fresh(['staff:id,name', 'client:id,name']));
+    }
+
+    /**
+     * Do not accept a finished duty (e.g. the staff did not actually work it). It is neither paid nor
+     * charged, and the staff member is told why. Approving it later takes the rejection back.
+     */
+    public function reject(Request $request, Attendance $attendance): JsonResponse
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:500'],
+        ], [
+            'reason.required' => 'Write why the duty is rejected. The staff member will see it.',
+        ]);
+
+        if ($attendance->status !== 'completed') {
+            throw ValidationException::withMessages(['duty' => 'End the duty before rejecting it.']);
+        }
+        if ($attendance->payout_id) {
+            throw ValidationException::withMessages(['duty' => 'This duty is already paid out and cannot be rejected.']);
+        }
+        if ($attendance->invoice_id) {
+            throw ValidationException::withMessages(['duty' => 'This duty is already in a client bill. Remove it from the bill first.']);
+        }
+
+        $attendance->fill([
+            'approved_at' => null,
+            'approved_by' => null,
+            'rejected_at' => now(),
+            'rejected_by' => $request->user()->id,
+            'rejection_reason' => $data['reason'],
+            'manual_amount' => false,
+        ]);
+        $attendance->recalculateAmounts()->save();
+
+        $attendance->staff?->notify(new DutyRejected($attendance));
 
         return response()->json($attendance->fresh(['staff:id,name', 'client:id,name']));
     }
@@ -242,7 +291,8 @@ class AttendanceController extends Controller
             ->when($request->staff_id, fn ($q, $id) => $q->where('staff_id', $id))
             ->when($request->client_id, fn ($q, $id) => $q->where('client_id', $id))
             ->when($request->status, fn ($q, $s) => $q->where('status', $s))
-            ->when($request->approval === 'pending', fn ($q) => $q->where('status', 'completed')->whereNull('approved_at'))
+            ->when($request->approval === 'pending', fn ($q) => $q->awaitingApproval())
+            ->when($request->approval === 'rejected', fn ($q) => $q->whereNotNull('rejected_at'))
             ->when($request->city, fn ($q, $c) => $q->whereHas('client', fn ($q) => $q->where('city', $c)))
             ->latest('clock_in');
     }

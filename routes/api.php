@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/attendance/{attendance}/close', [Admin\AttendanceController::class, 'close']);
         Route::get('/attendance/{attendance}/selfie', [Admin\AttendanceController::class, 'selfie']);
         Route::post('/attendance/{attendance}/approve', [Admin\AttendanceController::class, 'approve']);
+        Route::post('/attendance/{attendance}/reject', [Admin\AttendanceController::class, 'reject']);
         Route::delete('/attendance/{attendance}', [Admin\AttendanceController::class, 'destroy']);
 
         Route::get('/payouts/preview', [Admin\PayoutController::class, 'preview']);

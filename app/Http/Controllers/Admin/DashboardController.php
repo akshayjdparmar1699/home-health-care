@@ -53,7 +53,7 @@ class DashboardController extends Controller
                 'on_break' => $live->where('status', 'on_break')->count(),
                 'today_minutes' => $todayRecords->sum('live_worked_minutes'),
                 'pending_applications' => User::staff()->where('status', 'pending')->count(),
-                'pending_approvals' => Attendance::where('status', 'completed')->whereNull('approved_at')->count(),
+                'pending_approvals' => Attendance::awaitingApproval()->count(),
             ],
             'finance' => $this->finance(),
             'live' => $live,

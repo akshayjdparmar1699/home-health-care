@@ -108,9 +108,9 @@ class StaffController extends Controller
 
         $monthStart = now()->startOfMonth()->toDateString();
         $staff->stats = [
-            'month_minutes' => (int) $staff->attendances()->where('duty_date', '>=', $monthStart)->where('status', 'completed')->sum('worked_minutes'),
+            'month_minutes' => (int) $staff->attendances()->where('duty_date', '>=', $monthStart)->where('status', 'completed')->whereNull('rejected_at')->sum('worked_minutes'),
             'month_days' => $staff->attendances()->where('duty_date', '>=', $monthStart)->distinct('duty_date')->count('duty_date'),
-            'total_minutes' => (int) $staff->attendances()->where('status', 'completed')->sum('worked_minutes'),
+            'total_minutes' => (int) $staff->attendances()->where('status', 'completed')->whereNull('rejected_at')->sum('worked_minutes'),
         ];
         $staff->recent_attendance = $staff->attendances()->with('client:id,name')->latest('clock_in')->limit(15)->get();
         $staff->finance = [

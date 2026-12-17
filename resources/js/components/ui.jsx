@@ -174,6 +174,7 @@ const statusStyles = {
     active: ['bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'bg-emerald-500', 'Active'],
     inactive: ['bg-slate-100 text-slate-500 ring-slate-500/10', 'bg-slate-400', 'Inactive'],
     cancelled: ['bg-rose-50 text-rose-700 ring-rose-600/20', 'bg-rose-500', 'Cancelled'],
+    rejected: ['bg-rose-50 text-rose-700 ring-rose-600/20', 'bg-rose-500', 'Rejected'],
 };
 
 export function StatusBadge({ status, label }) {

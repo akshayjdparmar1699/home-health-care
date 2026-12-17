@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarCheck, CheckCircle2, Clock, Coffee, Download, IndianRupee, Loader2, MapPin, Pencil, Play, Square, Users, Wallet } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, Clock, Coffee, Download, IndianRupee, Loader2, MapPin, Pencil, Play, Square, Users, Wallet, XCircle } from 'lucide-react';
 import api, { errorMessage } from '../lib/api';
 import useFetch from '../lib/useFetch';
 import { formatDate, formatMinutes, formatMoney, formatTime, shiftLabel, toLocalInput, todayISO } from '../lib/format';
@@ -229,6 +229,14 @@ export default function Attendance() {
                     >
                         <CheckCircle2 size={13} /> Needs approval{data?.summary?.pending_approval ? ` (${data.summary.pending_approval})` : ''}
                     </button>
+                    <button
+                        onClick={() => setFilters({ ...filters, approval: filters.approval === 'rejected' ? '' : 'rejected' })}
+                        className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                            filters.approval === 'rejected' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        }`}
+                    >
+                        <XCircle size={13} /> Rejected
+                    </button>
                     {presets.map(([label, fn]) => {
                         const [f, t] = fn();
                         const active = filters.from === f && filters.to === t;
@@ -395,10 +403,17 @@ export default function Attendance() {
                                                     </td>
                                                     <td className="text-right">
                                                         <div className="flex justify-end gap-1">
-                                                            {r.status === 'completed' && !r.approved_at && (
-                                                                <button className="btn-primary px-2.5 py-1 text-xs" onClick={() => setApproving(r)}>
-                                                                    <CheckCircle2 size={13} /> Approve
+                                                            {r.rejected_at ? (
+                                                                <button onClick={() => setApproving(r)} title={r.rejection_reason}>
+                                                                    <StatusBadge status="rejected" />
                                                                 </button>
+                                                            ) : (
+                                                                r.status === 'completed' &&
+                                                                !r.approved_at && (
+                                                                    <button className="btn-primary px-2.5 py-1 text-xs" onClick={() => setApproving(r)}>
+                                                                        <CheckCircle2 size={13} /> Review
+                                                                    </button>
+                                                                )
                                                             )}
                                                             {r.status !== 'completed' && (
                                                                 <button className="btn-ghost px-2 py-1 text-xs text-rose-600" onClick={() => closeDuty(r)} title="End this duty now">
@@ -457,15 +472,19 @@ export default function Attendance() {
                                             </div>
                                         </div>
                                         <div className="mt-3 flex items-center justify-between">
-                                            {r.status === 'completed' && !r.approved_at ? (
+                                            {r.rejected_at ? (
+                                                <button onClick={() => setApproving(r)} title={r.rejection_reason}>
+                                                    <StatusBadge status="rejected" />
+                                                </button>
+                                            ) : r.status === 'completed' && !r.approved_at ? (
                                                 <StatusBadge status="on_break" label="Needs approval" />
                                             ) : (
                                                 <StatusBadge status={r.status} />
                                             )}
                                             <div className="flex gap-1">
-                                                {r.status === 'completed' && !r.approved_at && (
+                                                {r.status === 'completed' && !r.approved_at && !r.rejected_at && (
                                                     <button className="btn-primary px-2.5 py-1.5 text-xs" onClick={() => setApproving(r)}>
-                                                        <CheckCircle2 size={13} /> Approve
+                                                        <CheckCircle2 size={13} /> Review
                                                     </button>
                                                 )}
                                                 {r.status !== 'completed' && (
