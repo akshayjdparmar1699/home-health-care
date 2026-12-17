@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api';
 import { formatDate, formatMinutes, formatMoney, shiftLabel, todayISO } from '../lib/format';
 import { Field, Modal, Toggle, useToast } from '../components/ui';
+import SearchSelect, { staffOptions } from '../components/SearchSelect';
 
 export const PAYMENT_METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Cheque'];
 
@@ -83,14 +84,14 @@ export default function PayoutForm({ open, onClose, preset = {}, onSaved }) {
         >
             <form id="payout-form" onSubmit={submit} className="space-y-4">
                 <Field label="Staff *">
-                    <select className="input" value={form.staff_id || ''} onChange={set('staff_id')} required disabled={!!preset.staff_id}>
-                        <option value="">Select staff</option>
-                        {staff.map((s) => (
-                            <option key={s.id} value={s.id}>
-                                {s.name} {s.designation ? `(${s.designation})` : ''}
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        value={form.staff_id || ''}
+                        onChange={(v) => set('staff_id')({ target: { value: v } })}
+                        options={staffOptions(staff)}
+                        placeholder="Select staff"
+                        required
+                        disabled={!!preset.staff_id}
+                    />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                     <Field label="From">

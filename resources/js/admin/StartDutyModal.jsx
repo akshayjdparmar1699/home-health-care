@@ -4,6 +4,7 @@ import api, { errorMessage } from '../lib/api';
 import useFetch from '../lib/useFetch';
 import { formatShift, formatTime, shiftLabel, toLocalInput } from '../lib/format';
 import { Field, Modal, Toggle, useToast } from '../components/ui';
+import SearchSelect from '../components/SearchSelect';
 
 /** The most recent start of this assignment's shift (today's, or yesterday's if today's is still ahead). */
 function lastShiftStart(assignment) {
@@ -84,14 +85,14 @@ function StartDutyForm({ open, onClose, onSaved, assignment: preset }) {
         >
             <form id="start-duty-form" onSubmit={submit} className="space-y-4">
                 <Field label="Staff and client *" error={errors.assignment_id}>
-                    <select className="input" value={form.assignment_id} onChange={(e) => setForm({ ...form, assignment_id: e.target.value })} required>
-                        <option value="">{assignments ? 'Select assignment' : 'Loading...'}</option>
-                        {list.map((a) => (
-                            <option key={a.id} value={a.id}>
-                                {a.staff?.name} → {a.client?.name}
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        value={form.assignment_id}
+                        onChange={(v) => setForm({ ...form, assignment_id: v })}
+                        options={list.map((a) => ({ value: a.id, label: `${a.staff?.name} → ${a.client?.name}`, sub: a.client?.city || '' }))}
+                        placeholder="Select staff and client"
+                        loading={!assignments}
+                        required
+                    />
                 </Field>
 
                 {selected && (

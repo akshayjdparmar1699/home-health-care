@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, Loader2, Plus, Trash2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api';
 import { formatMoney, groupBySection, lastMonthRange, monthStartISO, todayISO } from '../lib/format';
 import { Field, PageHeader, useToast } from '../components/ui';
+import SearchSelect, { clientOptions } from '../components/SearchSelect';
 
 export default function InvoiceCreate() {
     const navigate = useNavigate();
@@ -80,14 +81,7 @@ export default function InvoiceCreate() {
             <div className="space-y-4">
                 <div className="card space-y-4 p-5">
                     <Field label="Client *">
-                        <select className="input" value={form.client_id} onChange={set('client_id')}>
-                            <option value="">Select client</option>
-                            {clients.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name} {c.city ? `(${c.city})` : ''}
-                                </option>
-                            ))}
-                        </select>
+                        <SearchSelect value={form.client_id} onChange={(v) => set('client_id')({ target: { value: v } })} options={clientOptions(clients)} placeholder="Select client" />
                     </Field>
                     <div>
                         <div className="mb-2 flex flex-wrap gap-2">

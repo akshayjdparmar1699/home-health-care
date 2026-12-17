@@ -5,6 +5,7 @@ import { todayISO } from '../lib/format';
 import { SHIFTS } from '../lib/staffForm';
 import AssignmentShare from '../components/AssignmentShare';
 import { Field, Modal, useToast } from '../components/ui';
+import SearchSelect, { clientOptions, staffOptions } from '../components/SearchSelect';
 
 const empty = { staff_id: '', client_id: '', start_date: todayISO(), end_date: '', shift_start: '', shift_end: '', shift_hours: 12, shift_type: 'day', staff_rate: '', client_rate: '', notes: '', status: 'active' };
 
@@ -110,24 +111,24 @@ export default function AssignmentForm({ open, onClose, assignment, preset = {},
         >
             <form id="assignment-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                 <Field label="Staff *" error={errors.staff_id}>
-                    <select className="input" value={form.staff_id} onChange={set('staff_id')} required disabled={!!preset.staff_id}>
-                        <option value="">Select staff</option>
-                        {staff.map((s) => (
-                            <option key={s.id} value={s.id}>
-                                {s.name} {s.designation ? `(${s.designation})` : ''}
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        value={form.staff_id}
+                        onChange={(v) => setForm({ ...form, staff_id: v })}
+                        options={staffOptions(staff)}
+                        placeholder="Select staff"
+                        required
+                        disabled={!!preset.staff_id}
+                    />
                 </Field>
                 <Field label="Client *" error={errors.client_id}>
-                    <select className="input" value={form.client_id} onChange={set('client_id')} required disabled={!!preset.client_id}>
-                        <option value="">Select client</option>
-                        {clients.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.name} {c.city ? `(${c.city})` : ''}
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        value={form.client_id}
+                        onChange={(v) => setForm({ ...form, client_id: v })}
+                        options={clientOptions(clients)}
+                        placeholder="Select client"
+                        required
+                        disabled={!!preset.client_id}
+                    />
                 </Field>
                 <Field label="Assigned from" error={errors.start_date} hint="Stays assigned until you remove it" className="sm:col-span-2">
                     <input type="date" className="input" value={form.start_date} onChange={set('start_date')} />

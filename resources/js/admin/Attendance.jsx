@@ -5,6 +5,7 @@ import api, { errorMessage } from '../lib/api';
 import useFetch from '../lib/useFetch';
 import { formatDate, formatMinutes, formatMoney, formatTime, shiftLabel, toLocalInput, todayISO } from '../lib/format';
 import { Avatar, EmptyState, Field, Modal, PageHeader, Spinner, StatCard, StatusBadge, useToast } from '../components/ui';
+import SearchSelect, { clientOptions, staffOptions } from '../components/SearchSelect';
 import { CheckInCell } from './CheckInPhoto';
 import ApproveDutyModal from './ApproveDutyModal';
 import StartDutyModal from './StartDutyModal';
@@ -261,24 +262,10 @@ export default function Attendance() {
                         <input type="date" className="input" value={filters.to} onChange={set('to')} min={filters.from} />
                     </Field>
                     <Field label="Staff">
-                        <select className="input" value={filters.staff_id} onChange={set('staff_id')}>
-                            <option value="">All staff</option>
-                            {staff?.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    {s.name}
-                                </option>
-                            ))}
-                        </select>
+                        <SearchSelect value={filters.staff_id} onChange={(v) => set('staff_id')({ target: { value: v } })} options={staffOptions(staff)} emptyLabel="All staff" loading={!staff} />
                     </Field>
                     <Field label="Client">
-                        <select className="input" value={filters.client_id} onChange={set('client_id')}>
-                            <option value="">All clients</option>
-                            {clients?.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
+                        <SearchSelect value={filters.client_id} onChange={(v) => set('client_id')({ target: { value: v } })} options={clientOptions(clients)} emptyLabel="All clients" loading={!clients} />
                     </Field>
                 </div>
             </div>

@@ -5,6 +5,7 @@ import useFetch from '../lib/useFetch';
 import { daysAgoISO, formatDate, formatTime, todayISO } from '../lib/format';
 import { SHIFTS } from '../lib/staffForm';
 import { Field, Modal, Spinner, Toggle, useToast } from '../components/ui';
+import SearchSelect, { staffOptions } from '../components/SearchSelect';
 
 const SHIFT_NAMES = { day: 'Day', night: 'Night' };
 const DEFAULT_START = { day: '08:00', night: '20:00' };
@@ -137,17 +138,9 @@ function PastDutiesForm({ open, onClose, client, onSaved }) {
         }
     };
 
-    const staffSelect = (value, onChange, placeholder) => (
-        <select className="input min-w-0 py-2" value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">{placeholder}</option>
-            {staff.map((s) => (
-                <option key={s.id} value={s.id}>
-                    {s.name}
-                    {s.designation ? ` (${s.designation})` : ''}
-                </option>
-            ))}
-        </select>
-    );
+    const options = useMemo(() => staffOptions(staff), [staff]);
+
+    const staffSelect = (value, onChange, placeholder) => <SearchSelect value={value} onChange={onChange} options={options} emptyLabel={placeholder} />;
 
     return (
         <Modal
