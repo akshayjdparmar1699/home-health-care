@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarPlus, Clock, FilePlus2, HeartHandshake, MapPin, Navigation, Pencil, Phone, Plus, ReceiptText, Share2, ShieldAlert, Stethoscope, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Clock, FilePlus2, HeartHandshake, MapPin, Moon, Navigation, Pencil, Phone, Plus, ReceiptText, Share2, ShieldAlert, Stethoscope, Sun, Trash2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api';
 import useFetch from '../lib/useFetch';
-import { formatDate, formatMinutes, formatMoney, formatShift, formatTime, directionsLink, shiftLabel } from '../lib/format';
+import { formatDate, formatMinutes, formatMoney, formatShift, directionsLink, shiftLabel } from '../lib/format';
 import { Avatar, ConfirmDialog, EmptyState, Spinner, StatusBadge, useToast } from '../components/ui';
 import ClientForm from './ClientForm';
 import AssignmentForm from './AssignmentForm';
@@ -233,7 +233,7 @@ export default function ClientDetail() {
                                         <th>Date</th>
                                         <th>Selfie</th>
                                         <th>Staff</th>
-                                        <th>Time</th>
+                                        <th>Shift</th>
                                         <th>Worked</th>
                                         <th>Charge</th>
                                     </tr>
@@ -246,8 +246,21 @@ export default function ClientDetail() {
                                                 <CheckInPhoto attendance={{ ...a, client: c }} />
                                             </td>
                                             <td className="text-slate-600">{a.staff?.name}</td>
-                                            <td className="text-slate-600">
-                                                {formatTime(a.clock_in)} - {a.clock_out ? formatTime(a.clock_out) : <StatusBadge status={a.status} />}
+                                            <td>
+                                                {a.shift_type === 'night' ? (
+                                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600">
+                                                        <Moon size={13} /> Night
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600">
+                                                        <Sun size={13} /> Day
+                                                    </span>
+                                                )}
+                                                {a.status !== 'completed' && (
+                                                    <span className="ml-1.5">
+                                                        <StatusBadge status={a.status} />
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className="font-bold text-slate-900">{formatMinutes(a.live_worked_minutes)}</td>
                                             <td className="text-slate-700">{formatMoney(a.live_client_amount)}</td>
