@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, FilePlus2, HeartHandshake, MapPin, Navigation, Pencil, Phone, Plus, ReceiptText, Share2, ShieldAlert, Stethoscope, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Clock, FilePlus2, HeartHandshake, MapPin, Navigation, Pencil, Phone, Plus, ReceiptText, Share2, ShieldAlert, Stethoscope, Trash2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api';
 import useFetch from '../lib/useFetch';
 import { formatDate, formatMinutes, formatMoney, formatShift, formatTime, directionsLink, shiftLabel } from '../lib/format';
@@ -11,6 +11,7 @@ import CloseAssignmentModal from './CloseAssignmentModal';
 import AssignmentShare from '../components/AssignmentShare';
 import CheckInPhoto from './CheckInPhoto';
 import ClientVisits from './ClientVisits';
+import PastDutiesModal from './PastDutiesModal';
 
 export default function ClientDetail() {
     const { id } = useParams();
@@ -22,6 +23,7 @@ export default function ClientDetail() {
     const [editAsg, setEditAsg] = useState(null);
     const [closingAsg, setClosingAsg] = useState(null);
     const [sharing, setSharing] = useState(null);
+    const [pastOpen, setPastOpen] = useState(false);
     const [confirm, setConfirm] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
@@ -212,9 +214,14 @@ export default function ClientDetail() {
                             <h2 className="font-bold text-slate-900">Visit log</h2>
                             <p className="text-xs text-slate-400">{formatMinutes(c.month_minutes)} of care this month</p>
                         </div>
-                        <Link to={`/admin/attendance?client_id=${c.id}`} className="text-xs font-semibold text-brand-700 hover:underline">
-                            Full report
-                        </Link>
+                        <div className="flex items-center gap-3">
+                            <button className="btn-ghost -mr-1 px-3 py-1.5 text-xs text-brand-700" onClick={() => setPastOpen(true)}>
+                                <CalendarPlus size={14} /> Add past duties
+                            </button>
+                            <Link to={`/admin/attendance?client_id=${c.id}`} className="text-xs font-semibold text-brand-700 hover:underline">
+                                Full report
+                            </Link>
+                        </div>
                     </div>
                     {c.recent_attendance.length === 0 ? (
                         <EmptyState icon={Clock} title="No visits yet" />
@@ -257,6 +264,7 @@ export default function ClientDetail() {
             <AssignmentForm open={assignOpen} onClose={() => setAssignOpen(false)} preset={{ client_id: c.id }} onSaved={() => reload(true)} />
             <AssignmentForm open={!!editAsg} assignment={editAsg} onClose={() => setEditAsg(null)} onSaved={() => reload(true)} />
             <AssignmentShare assignment={sharing} open={!!sharing} onClose={() => setSharing(null)} />
+            <PastDutiesModal open={pastOpen} client={c} onClose={() => setPastOpen(false)} onSaved={() => reload(true)} />
             <CloseAssignmentModal assignment={closingAsg} onClose={() => setClosingAsg(null)} onSaved={() => reload(true)} />
             <ConfirmDialog
                 open={confirm}

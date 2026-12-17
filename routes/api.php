@@ -34,6 +34,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('clients', Admin\ClientController::class);
         Route::get('/clients/{client}/visits', [Admin\ClientVisitController::class, 'index']);
         Route::post('/clients/{client}/visits', [Admin\ClientVisitController::class, 'store']);
+        Route::get('/clients/{client}/past-duties', [Admin\PastDutyController::class, 'index']);
+        Route::post('/clients/{client}/past-duties', [Admin\PastDutyController::class, 'store']);
         Route::put('/visits/{visit}', [Admin\ClientVisitController::class, 'update']);
         Route::delete('/visits/{visit}', [Admin\ClientVisitController::class, 'destroy']);
         Route::apiResource('assignments', Admin\AssignmentController::class)->except('show');
